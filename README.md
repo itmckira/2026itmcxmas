@@ -18,30 +18,31 @@
 
 ## 分享預覽
 
-把網址貼到 LINE、Facebook、Slack、Teams 等平台時，會顯示賀卡封面圖、標題和說明。這些資訊來自 `index.html` `<head>` 內的 Open Graph（`og:*`）標籤，封面圖是 `og-cover.png`（1200×630）。
+把網址貼到 LINE、Facebook、Slack、Teams 等平台時，會顯示賀卡封面圖、標題和說明。這些資訊來自 `index.html` `<head>` 內的 Open Graph（`og:*`）標籤，封面圖是 `og-cover.jpg`（1200×630，約 45KB；WhatsApp 等平台要求 300KB 以下）。
 
-- 修改封面文字後，請重新截圖產生 `og-cover.png`（見下方指令），否則預覽圖會是舊的。
-- 各平台會快取預覽，已經分享過的網址不一定立即更新。Facebook 可用 [Sharing Debugger](https://developers.facebook.com/tools/debug/) 重新抓取；LINE 可用 [Page Poker](https://poker.line.naver.jp/) 清除快取。
+- 修改封面文字後，請重新截圖產生 `og-cover.jpg`（見下方指令），否則預覽圖會是舊的。
+- 各平台會快取預覽，已經分享過的網址不一定立即更新。最快的做法是在網址後加上版本參數，例如 `https://itmckira.github.io/2026itmcxmas/?v=2`，平台會當成新網址重新抓取。Facebook 可用 [Sharing Debugger](https://developers.facebook.com/tools/debug/) 重新抓取；LINE 可用 [Page Poker](https://poker.line.naver.jp/) 清除快取。
 - 若網址改變（例如改用自訂網域），要一併修改 `og:url` 與 `og:image` 的網址，它們必須是完整的 https 網址。
 
-重新產生封面圖（Git Bash，需安裝 Google Chrome）：
+重新產生封面圖（Git Bash，需安裝 Google Chrome 與 Python Pillow）：
 
 ```bash
 sed 's|</style>|main{display:none}#scene{height:100svh}</style>|' index.html > og.html
 "/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu \
   --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
   --virtual-time-budget=4000 --screenshot="$(pwd -W)/og-cover.png" "file:///$(pwd -W)/og.html"
-rm og.html
+python -c "from PIL import Image; Image.open('og-cover.png').convert('RGB').save('og-cover.jpg', quality=86, optimize=True, progressive=True)"
+rm og.html og-cover.png
 ```
 
 暫存的 `og.html` 只是把內頁隱藏，讓封面置中；星星與雪花位置是隨機的，每次截圖略有不同。
 
 ## 檔案結構
 
-```
+```text
 .
 ├── index.html     # 賀卡本體（HTML + CSS + JavaScript）
-├── og-cover.png   # 分享預覽用封面圖（1200×630）
+├── og-cover.jpg   # 分享預覽用封面圖（1200×630）
 └── README.md      # 本說明文件
 ```
 
