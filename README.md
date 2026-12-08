@@ -2,7 +2,7 @@
 
 聯通整合系統股份有限公司 2026 年聖誕暨新年電子賀卡，給合作夥伴的線上祝福頁面。
 
-整個賀卡只有一個 `index.html` 檔案，不需要建置，也不依賴任何外部資源，用瀏覽器直接打開就能看。
+賀卡本體只有一個 `index.html` 檔案，不需要建置，也不依賴任何外部資源，用瀏覽器直接打開就能看。
 
 ## 畫面流程
 
@@ -14,16 +14,35 @@
 ## 使用方式
 
 - **本機預覽**：用瀏覽器（Chrome、Edge、Safari、Firefox）直接開啟 `index.html`。
-- **線上發布**：把 `index.html` 放到任何靜態網站空間即可，例如 GitHub Pages。
-  在 repo 的 **Settings → Pages** 選擇 `main` 分支的根目錄，發布後網址是
-  `https://itmckira.github.io/2026itmcxmas/`。
+- **線上網址**：<https://itmckira.github.io/2026itmcxmas/>（GitHub Pages，`main` 分支根目錄，推送後約 1 分鐘自動更新）。
+
+## 分享預覽
+
+把網址貼到 LINE、Facebook、Slack、Teams 等平台時，會顯示賀卡封面圖、標題和說明。這些資訊來自 `index.html` `<head>` 內的 Open Graph（`og:*`）標籤，封面圖是 `og-cover.png`（1200×630）。
+
+- 修改封面文字後，請重新截圖產生 `og-cover.png`（見下方指令），否則預覽圖會是舊的。
+- 各平台會快取預覽，已經分享過的網址不一定立即更新。Facebook 可用 [Sharing Debugger](https://developers.facebook.com/tools/debug/) 重新抓取；LINE 可用 [Page Poker](https://poker.line.naver.jp/) 清除快取。
+- 若網址改變（例如改用自訂網域），要一併修改 `og:url` 與 `og:image` 的網址，它們必須是完整的 https 網址。
+
+重新產生封面圖（Git Bash，需安裝 Google Chrome）：
+
+```bash
+sed 's|</style>|main{display:none}#scene{height:100svh}</style>|' index.html > og.html
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu \
+  --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+  --virtual-time-budget=4000 --screenshot="$(pwd -W)/og-cover.png" "file:///$(pwd -W)/og.html"
+rm og.html
+```
+
+暫存的 `og.html` 只是把內頁隱藏，讓封面置中；星星與雪花位置是隨機的，每次截圖略有不同。
 
 ## 檔案結構
 
 ```
 .
-├── index.html   # 賀卡本體（HTML + CSS + JavaScript）
-└── README.md    # 本說明文件
+├── index.html     # 賀卡本體（HTML + CSS + JavaScript）
+├── og-cover.png   # 分享預覽用封面圖（1200×630）
+└── README.md      # 本說明文件
 ```
 
 `index.html` 內分成以下幾個區塊，各段開頭都有註解：
